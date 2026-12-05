@@ -163,10 +163,15 @@
                 height: 1rem;
                 border-inline: 1.5px solid currentColor;
             }
-            .handle:hover,
             .handle:active {
                 color: var(--fg);
                 border-color: color-mix(in srgb, var(--fg) 35%, transparent);
+            }
+            @media (hover: hover) {
+                .handle:hover {
+                    color: var(--fg);
+                    border-color: color-mix(in srgb, var(--fg) 35%, transparent);
+                }
             }
             .handle:focus-visible {
                 outline: 2px solid var(--accent);
@@ -204,9 +209,11 @@
                 background: transparent;
                 cursor: pointer;
             }
-            .tab:hover,
-            .more-head:hover {
-                color: var(--fg);
+            @media (hover: hover) {
+                .tab:hover,
+                .more-head:hover {
+                    color: var(--fg);
+                }
             }
             .tab[aria-expanded="true"] {
                 color: var(--accent);
@@ -255,9 +262,13 @@
                 text-align: left;
                 color: var(--fg);
             }
-            .more-list .tab:hover,
             .more-list .tab:focus-visible {
                 background: var(--accent-soft);
+            }
+            @media (hover: hover) {
+                .more-list .tab:hover {
+                    background: var(--accent-soft);
+                }
             }
 
             /* The panels: one open at a time — targetFunctions. */
@@ -443,8 +454,10 @@
                 font-weight: 600;
                 color: var(--muted);
             }
-            .stops button:hover {
-                background: color-mix(in srgb, var(--fg) 7%, transparent);
+            @media (hover: hover) {
+                .stops button:hover {
+                    background: color-mix(in srgb, var(--fg) 7%, transparent);
+                }
             }
             .stops button[aria-pressed="true"] {
                 background: var(--accent-soft);
