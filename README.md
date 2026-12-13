@@ -238,7 +238,9 @@ rows rendered later are found too. Render `data-pg-fit-more-nav-list`
 empty and never give it children: this file fills it. If `initFitMoreNav`
 is called again before the first cleanup runs (React remounting in
 development), only the newest call answers. See
-[`examples/react/Example.tsx`](examples/react/Example.tsx).
+[`examples/react/Example.tsx`](examples/react/Example.tsx): the same page
+as the static example — the window you narrow, the long tabs and the same
+switches in the address.
 
 ## Example
 
