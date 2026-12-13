@@ -40,14 +40,14 @@ Each returns its own cleanup.
 ### Without a build step
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/dropdown@1.4.2/index.css" />
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/target-functions@3.2.1/index.css" />
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/anchor@3.3.2/index.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/dropdown@1.4.3/index.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/target-functions@3.3.2/index.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/anchor@3.4.3/index.css" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/fit-more-nav@1.4.2/index.css" />
 <script type="module">
-    import { initDropdown } from "https://cdn.jsdelivr.net/npm/@plusguard/dropdown@1.4.2/dist/index.js";
-    import { initTargetFunctions } from "https://cdn.jsdelivr.net/npm/@plusguard/target-functions@3.2.1/dist/index.js";
-    import { initAnchor } from "https://cdn.jsdelivr.net/npm/@plusguard/anchor@3.3.2/dist/index.js";
+    import { initDropdown } from "https://cdn.jsdelivr.net/npm/@plusguard/dropdown@1.4.3/dist/index.js";
+    import { initTargetFunctions } from "https://cdn.jsdelivr.net/npm/@plusguard/target-functions@3.3.2/dist/index.js";
+    import { initAnchor } from "https://cdn.jsdelivr.net/npm/@plusguard/anchor@3.4.3/dist/index.js";
     import { initFitMoreNav } from "https://cdn.jsdelivr.net/npm/@plusguard/fit-more-nav@1.4.2/dist/index.js";
 
     initDropdown();
