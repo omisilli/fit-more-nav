@@ -253,3 +253,41 @@ the address (`?hash=true`, `?hash=replace`). anchor
 sits beside it: far down the long first tab, a tab pressed in the row or
 in "More" brings the page back to its start (`?when=always`,
 `?when=never` to compare).
+
+## In practice, with our other packages
+
+The same page once more, the way we would build it on a site — start from
+this one: [`examples/in-practice/static`](examples/in-practice/static/index.html),
+[`examples/in-practice/react`](examples/in-practice/react/Example.tsx), and
+the look they share, [`example.css`](examples/in-practice/example.css).
+
+| Package            | What it does there                                                   |
+| ------------------ | -------------------------------------------------------------------- |
+| `dropdown`         | "More"                                                               |
+| `target-functions` | Opens the tab picked                                                 |
+| `anchor`           | A long tab back to its start; the open tab's `#id` in the address    |
+| `skeleton`         | A tab's grey, until its words are here                               |
+| `loading-progress` | The progress bar along the top meanwhile                             |
+| `scrollbar`, Lenis | The page's scroll and its bar; anchor hands Lenis its glides         |
+
+- **Only the open tab comes with the page.** Another is fetched the first time
+  it opens — grey, with the progress bar along the top — and the next time it is
+  there at once. Picked from "More" it is in the row right away; only its words
+  are waited for.
+- **What tells a tab to load is its panel's state**, `data-pg-target-active`,
+  watched by a `MutationObserver`: a press in the row or in "More", a link and
+  the address are all one to it.
+- **A page opened on `#t-team` loads Team, not the first tab.** Start
+  target-functions before looking which panel is open: it opens the one the
+  address names.
+- **`data-pg-anchor-hash="replace"` on the row.** A reload and a shared link open
+  the same tab, and Back leaves the page instead of going tab by tab.
+
+Lenis with our own bar is what we recommend, and what the page opens with; two
+switches show it without either, in the address like the others: `?lenis=0`,
+`?bar=0`. It stands on the skeleton every site of ours has — the page in
+`.pg-bodyUp`, the footer in `.pg-bodyDown`, both in `.pg-body`.
+
+The box at the top left is the example's, not the page's: how long the
+made-up server takes, from 0 to 5 seconds. On a site, leave out its files —
+`demo.css`, `static/demo.js` and `react/DemoWait.tsx`.

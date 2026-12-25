@@ -1,0 +1,586 @@
+/* The look of both pages, static and React: the tabs, the window, the switches. */
+:root {
+    --bg: #f3f3f1;
+    --surface: #ffffff;
+    --fg: #18181b;
+    --muted: #6b6b72;
+    --line: #e4e4e0;
+    /* No blue: the page's own ink, like the switches — black by
+       day, near white by night. */
+    --accent: var(--fg);
+    --accent-soft: color-mix(in srgb, var(--fg) 8%, transparent);
+    /* YouTube's red: where the window is now, the section labels,
+       the count in More. */
+    --red: #ff0000;
+    --count: var(--red);
+    color-scheme: light;
+}
+/* Dark: as the switch says — or the system, its default. */
+:root[data-scheme="dark"] {
+    --bg: #111113;
+    --surface: #1b1b1f;
+    --fg: #ededef;
+    --muted: #9a9aa3;
+    --line: #2c2c31;
+    color-scheme: dark;
+}
+* {
+    box-sizing: border-box;
+    margin: 0;
+}
+body {
+    font:
+        16px/1.6 system-ui,
+        -apple-system,
+        "Segoe UI",
+        Roboto,
+        sans-serif;
+    color: var(--fg);
+    background: var(--bg);
+}
+code {
+    font:
+        0.85em/1.4 ui-monospace,
+        SFMono-Regular,
+        Menlo,
+        monospace;
+    padding: 0.15em 0.4em;
+    border-radius: 0.35em;
+    background: color-mix(in srgb, var(--fg) 8%, transparent);
+}
+/* Room below the window: a short tab opened from far down a long
+   one can still be scrolled to its start. */
+main {
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: 3rem 1rem 80svh;
+    display: grid;
+    gap: 2rem;
+}
+header {
+    max-width: 46rem;
+}
+h1 {
+    font-size: 1.6rem;
+}
+header p {
+    color: var(--muted);
+    margin-top: 0.5rem;
+}
+
+/* The switches. */
+.switches {
+    display: grid;
+    gap: 1rem;
+}
+@media (min-width: 48rem) {
+    .switches {
+        gap: 0.5rem;
+    }
+}
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+}
+/* On a phone its name stands over the choices; from 48rem beside them. */
+.row > span {
+    flex: 0 0 100%;
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+@media (min-width: 48rem) {
+    .row > span {
+        flex: 0 0 12rem;
+    }
+}
+.row a {
+    font-size: 0.85rem;
+    color: inherit;
+    padding: 0.35rem 0.8rem;
+    border: 1px solid var(--line);
+    border-radius: 0.6rem;
+    background: var(--surface);
+    text-decoration: none;
+}
+.row a[aria-current="true"] {
+    background: var(--fg);
+    color: var(--bg);
+    border-color: var(--fg);
+}
+
+/* The "window": as wide as its handle or the slider says — never
+   wider than the page leaves it, so on a phone it fills the screen. */
+.stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+}
+.window {
+    position: relative;
+    width: min(var(--window, 1100px), 100%);
+    border-radius: 1rem;
+    background: var(--surface);
+    box-shadow:
+        0 1px 2px rgb(0 0 0 / 0.06),
+        0 20px 50px -20px rgb(0 0 0 / 0.25);
+}
+/* The handle on the window's right edge, beside the tab bar — it
+   sticks with the bar, so the row is in sight while it is dragged.
+   Drag it, or focus it and use the arrow keys (Shift for bigger
+   steps, Home and End). */
+.handle {
+    position: absolute;
+    top: 50%;
+    right: -0.45rem;
+    translate: 0 -50%;
+    z-index: 6;
+    width: 0.9rem;
+    height: 2.75rem;
+    display: grid;
+    place-items: center;
+    border: 1px solid color-mix(in srgb, var(--fg) 16%, transparent);
+    border-radius: 1rem;
+    background: var(--surface);
+    box-shadow: 0 2px 10px -2px rgb(0 0 0 / 0.2);
+    color: var(--muted);
+    cursor: ew-resize;
+    touch-action: none;
+    transition:
+        color 0.15s,
+        border-color 0.15s;
+}
+.handle::before {
+    content: "";
+    width: 0.3rem;
+    height: 1rem;
+    border-inline: 1.5px solid currentColor;
+}
+.handle:active {
+    color: var(--fg);
+    border-color: color-mix(in srgb, var(--fg) 35%, transparent);
+}
+@media (hover: hover) {
+    .handle:hover {
+        color: var(--fg);
+        border-color: color-mix(in srgb, var(--fg) 35%, transparent);
+    }
+}
+.handle:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* The bar holds the row, which takes its whole width. Sticky: far
+   down a long tab, the tabs are still at hand. */
+.bar {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    border-radius: 1rem 1rem 0 0;
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.6rem 0.9rem;
+    border-bottom: 1px solid var(--line);
+}
+
+/* The row, its tabs and "More". */
+.tabs {
+    gap: 0.25rem;
+    align-items: center;
+}
+.tab,
+.more-head {
+    font: inherit;
+    font-size: 0.95rem;
+    color: var(--muted);
+    padding: 0.45rem 0.8rem;
+    border: 0;
+    border-radius: 0.6rem;
+    background: transparent;
+    cursor: pointer;
+}
+@media (hover: hover) {
+    .tab:hover,
+    .more-head:hover {
+        color: var(--fg);
+    }
+}
+.tab[aria-expanded="true"] {
+    color: var(--accent);
+    background: var(--accent-soft);
+}
+.more-head {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+.more-head::after {
+    content: "";
+    width: 0.45rem;
+    height: 0.45rem;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    rotate: 45deg;
+    translate: 0 -0.15rem;
+}
+[data-pg-dropdown-active="true"] .more-head::after {
+    rotate: -135deg;
+    translate: 0 0.15rem;
+}
+.more-head b {
+    min-width: 1.3rem;
+    padding: 0 0.35rem;
+    border-radius: 1rem;
+    background: var(--count);
+    color: #fff;
+    font-size: 0.75rem;
+    line-height: 1.3rem;
+    text-align: center;
+}
+/* "More"'s list: the copies of the tabs that did not fit. */
+.more-list {
+    --pg-dropdown-offset: 0.5rem;
+    min-width: 12rem;
+    padding: 0.35rem;
+    border: 1px solid var(--line);
+    border-radius: 0.8rem;
+    background: var(--surface);
+    box-shadow: 0 16px 40px -16px rgb(0 0 0 / 0.3);
+    display: grid;
+}
+.more-list .tab {
+    text-align: left;
+    color: var(--fg);
+}
+.more-list .tab:focus-visible {
+    background: var(--accent-soft);
+}
+@media (hover: hover) {
+    .more-list .tab:hover {
+        background: var(--accent-soft);
+    }
+}
+
+/* The panels: one open at a time — targetFunctions. */
+/* Where anchor brings a tab's start: just below the sticky bar. */
+.panel {
+    padding: 1.75rem 1.5rem 2rem;
+    scroll-margin-top: 3.75rem;
+}
+.panel p + p {
+    margin-top: 0.9rem;
+}
+.panel[data-pg-target-active="false"] {
+    display: none;
+}
+.panel small {
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--count);
+}
+.panel h2 {
+    font-size: 1.6rem;
+    line-height: 1.2;
+    margin: 0.2rem 0 0.4rem;
+}
+.panel p {
+    color: var(--muted);
+}
+
+/* The ruler: the width, the slider, what fits. The width and what
+   fits keep their room, so the slider — and its stops — never
+   move as their text changes. */
+.ruler {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    align-items: center;
+    gap: 1rem 1.5rem;
+    width: min(100%, 1100px);
+    margin-bottom: 1.5rem;
+}
+@media (min-width: 48rem) {
+    .ruler {
+        grid-template-columns: 7.5rem minmax(0, 1fr) 13rem;
+    }
+}
+.ruler output {
+    font-size: 2.2rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+.ruler output small {
+    font-size: 0.9rem;
+    color: var(--muted);
+    font-weight: 400;
+}
+/* The slider and, under it, Tailwind's screen sizes — each at its
+   place on the slider; one wider than the page can hold is not
+   shown. */
+.track {
+    --rail: color-mix(in srgb, var(--fg) 12%, transparent);
+    display: grid;
+    gap: 0.5rem;
+}
+/* The slider in three layers: the rail and its fill, the round
+   stops on it, and the input on top — its own track transparent,
+   so the thumb passes over the stops. The thumb is 22px; its
+   centre runs from 11px in to 11px short of the end. */
+.slider {
+    --p: 1;
+    position: relative;
+    height: 22px;
+}
+.rail {
+    position: absolute;
+    inset: 8px 0 auto;
+    height: 6px;
+    border-radius: 1rem;
+    background: linear-gradient(
+        to right,
+        var(--accent) calc(11px + var(--p) * (100% - 22px)),
+        var(--rail) 0
+    );
+}
+/* A stop: a faint ring, the thumb's own size and shape. */
+.dots i {
+    position: absolute;
+    top: 50%;
+    left: calc(11px + var(--at) * (100% - 22px));
+    translate: -50% -50%;
+    width: 22px;
+    height: 22px;
+    border: 5px solid color-mix(in srgb, var(--fg) 18%, var(--surface));
+    border-radius: 50%;
+    background: var(--surface);
+}
+/* Reached: a ring of the fill's own colour. */
+.dots i[data-passed] {
+    border-color: var(--accent);
+}
+.dots i[hidden] {
+    display: none;
+}
+.slider input {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 22px;
+    margin: 0;
+    appearance: none;
+    background: transparent;
+    cursor: pointer;
+}
+.slider input::-webkit-slider-runnable-track {
+    height: 22px;
+    background: transparent;
+}
+.slider input::-moz-range-track {
+    height: 22px;
+    background: transparent;
+}
+.slider input::-webkit-slider-thumb {
+    appearance: none;
+    width: 22px;
+    height: 22px;
+    border: 5px solid var(--red);
+    border-radius: 50%;
+    background: var(--surface);
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.25);
+}
+.slider input::-moz-range-thumb {
+    box-sizing: border-box;
+    width: 22px;
+    height: 22px;
+    border: 5px solid var(--red);
+    border-radius: 50%;
+    background: var(--surface);
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.25);
+}
+.slider input:focus-visible {
+    outline: none;
+}
+.slider input:focus-visible::-webkit-slider-thumb {
+    outline: 2px solid var(--fg);
+    outline-offset: 2px;
+}
+.slider input:focus-visible::-moz-range-thumb {
+    outline: 2px solid var(--fg);
+    outline-offset: 2px;
+}
+
+/* The stops' names, under their dots — round, and easy to hit. */
+.stops {
+    position: relative;
+    height: 3rem;
+}
+/* The width, and under it Tailwind's name for it. */
+.stops button {
+    position: absolute;
+    left: calc(11px + var(--at) * (100% - 22px));
+    translate: -50% 0;
+    display: grid;
+    justify-items: center;
+    font: inherit;
+    font-size: 0.8rem;
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: var(--fg);
+    padding: 0.3rem 0.7rem;
+    border: 0;
+    border-radius: 0.9rem;
+    background: transparent;
+    cursor: pointer;
+    transition:
+        background 0.15s,
+        color 0.15s;
+}
+.stops button small {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--muted);
+}
+@media (hover: hover) {
+    .stops button:hover {
+        background: color-mix(in srgb, var(--fg) 7%, transparent);
+    }
+}
+.stops button[aria-pressed="true"] {
+    background: var(--accent-soft);
+    color: var(--accent);
+}
+.stops button[aria-pressed="true"] small {
+    color: var(--accent);
+}
+.stops button[hidden] {
+    display: none;
+}
+.ruler .status {
+    grid-column: 1 / -1;
+    color: var(--accent);
+    font-size: 0.9rem;
+}
+@media (min-width: 48rem) {
+    .ruler .status {
+        grid-column: auto;
+        text-align: end;
+    }
+}
+/* The colour-scheme switch. */
+.scheme {
+    display: inline-flex;
+    width: fit-content;
+    gap: 0.25rem;
+    margin-top: 1rem;
+    padding: 0.25rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+}
+.scheme button {
+    padding: 0.35rem 0.8rem;
+    margin: 0;
+    border: 0;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 0.8125rem;
+    line-height: 1.2;
+    color: var(--muted);
+    background: none;
+    cursor: pointer;
+}
+.scheme button[aria-pressed="true"] {
+    color: var(--bg);
+    background: var(--fg);
+}
+
+/* The skeleton every site of ours stands on: the page above, the footer below,
+   at the screen's bottom however short the page is. */
+.pg-body {
+    width: 100%;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+}
+.pg-bodyUp {
+    width: 100%;
+    flex: 1;
+    position: relative;
+}
+.pg-bodyDown {
+    width: 100%;
+    overflow: hidden;
+}
+.foot {
+    padding: 1.5rem 1.25rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+    text-align: center;
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+}
+
+/* A tab still on its way: skeleton's grey in the words' own places, so the
+   heading and the first line come where the grey was. How many lines a
+   paragraph has: --lines, twice that where the window is narrow. */
+.panel {
+    container-type: inline-size;
+}
+.panel [data-pg-skeleton] {
+    --pg-skeleton-lines: calc(var(--lines, 1) * 2);
+}
+@container (min-width: 40rem) {
+    .panel [data-pg-skeleton] {
+        --pg-skeleton-lines: var(--lines, 1);
+    }
+}
+.panel small[data-pg-skeleton] {
+    --pg-skeleton-lines: 1;
+    --pg-skeleton-last: 100%;
+    --pg-skeleton-line: 0.7rem;
+    width: 3.5rem;
+    /* As tall as the line the real one stands on. */
+    font-size: 1rem;
+}
+.panel h2[data-pg-skeleton] {
+    --pg-skeleton-lines: 1;
+    --pg-skeleton-last: 100%;
+    width: 10rem;
+}
+
+/* Wide, the two Plus Scroll switches share a line: the tabs come up sooner. */
+@media (min-width: 64rem) {
+    .switches {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .row {
+        grid-column: 1 / -1;
+    }
+    .row:nth-child(-n + 2) {
+        grid-column: auto;
+    }
+}
+@media (min-width: 80rem) {
+    main {
+        padding-top: 1.5rem;
+    }
+}
+
+/* Demo only: room for the box at the top left — above the page, and from 80rem
+   beside it. */
+@media (min-width: 48rem) {
+    main::before {
+        margin-bottom: -2rem;
+    }
+}
+@media (min-width: 80rem) {
+    main {
+        margin-left: max(17.5rem, (100% - 72rem) / 2);
+    }
+}

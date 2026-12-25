@@ -1,0 +1,594 @@
+<!doctype html>
+<!-- fit-more-nav, in practice: the same page as examples/static, the way we
+     would build it on a site — with our other packages doing their part:
+
+     dropdown           "More"
+     target-functions   opens the tab picked
+     anchor             a long tab back to its start; the open tab's #id in the
+                          address
+     skeleton           a tab's grey until its words are here
+     loading-progress   the line along the top meanwhile
+     scrollbar, Lenis   Plus Scroll: the page's scroll and its bar — what we
+                          recommend; the page works the same without them
+
+     On the skeleton every site of ours has: .pg-body > .pg-bodyUp +
+     .pg-bodyDown. -->
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>fit-more-nav — in practice</title>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/dropdown@1.4.3/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/target-functions@3.3.2/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/anchor@3.4.4/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/fit-more-nav@1.4.3/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/skeleton@2.0.3/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/loading-progress@1.3.2/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/scrollbar@1.1.4/index.css" />
+        <link rel="stylesheet" href="../example.css" />
+        <!-- Demo only, with demo.js below. -->
+        <link rel="stylesheet" href="../demo.css" />
+        <script>
+            // Light or dark before the first paint: the switch's choice — one for
+            // every example — or the system's.
+            (() => {
+                let choice = "system";
+                try {
+                    choice = localStorage.getItem("pg-example-scheme") || "system";
+                } catch {}
+                const dark = choice === "dark" || (choice === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+                document.documentElement.dataset.scheme = dark ? "dark" : "light";
+            })();
+        </script>
+    </head>
+    <body>
+        <!-- Demo only: the box at the top left — how long the made-up server
+             takes. On a site, leave out demo.js and demo.css. -->
+        <script src="demo.js"></script>
+
+        <!-- Written "loading": it runs from the first paint, and fills once the
+             page has loaded and nothing on it is aria-busy any more. -->
+        <div data-pg-loading-progress data-pg-loading-progress-state="loading"></div>
+
+        <!-- Our own bar along the edge. -->
+        <div data-pg-scrollbar>
+            <div data-pg-scrollbar-grip><div data-pg-scrollbar-thumb></div></div>
+        </div>
+        <!-- The example's switch, ?bar=0: without it, the browser's own shows. -->
+        <script>
+            if (new URLSearchParams(location.search).get("bar") === "0") document.currentScript.previousElementSibling.remove();
+        </script>
+
+        <!-- .pg-body, the skeleton: the page in .pg-bodyUp, the footer in
+             .pg-bodyDown. What is fixed over the page stands outside it. -->
+        <div class="pg-body">
+            <div class="pg-bodyUp">
+                <main data-pg-scrollbar-gutter>
+                    <header>
+                        <h1>fit-more-nav</h1>
+                        <p>
+                            A row of tabs that always fits. Narrow the window below — drag the handle beside its tabs, or use the slider above it: the tabs that no longer fit move to
+                            <b>More</b>, the lowest priority first, and come back as it grows. The open tab never leaves —
+                            pick one from More and it comes into the row while another goes. With focus on a tab, ← and → walk the row
+                            as it is seen, Home and End go to its ends. "More" is a
+                            <code>dropdown</code>, the tabs are <code>targetFunctions</code>; fit-more-nav only measures
+                            and decides. <code>anchor</code> sits beside them: read far down the long Overview tab, press
+                            another tab — in the row or in More — and the page comes back to the new tab's start.
+                        </p>
+                        <p>
+                            Only the open tab comes with the page. Another is fetched the first time you open it, grey until it
+                            is here; the next time it is there at once.
+                        </p>
+                        <div class="scheme" role="group" aria-label="Colour scheme">
+                            <button type="button" data-scheme-choice="system">System</button>
+                            <button type="button" data-scheme-choice="light">Light</button>
+                            <button type="button" data-scheme-choice="dark">Dark</button>
+                        </div>
+                    </header>
+
+                    <section class="switches" aria-label="Switches">
+                        <div class="row">
+                            <span>Smooth scroll</span>
+                            <a id="lenis-on" href="?">with Lenis</a>
+                            <a id="lenis-off" href="?lenis=0">without Lenis</a>
+                        </div>
+                        <div class="row">
+                            <span>Scrollbar</span>
+                            <a id="bar-on" href="?">our scrollbar</a>
+                            <a id="bar-off" href="?bar=0">the browser's</a>
+                        </div>
+                        <div class="row">
+                            <span>Picked from More, it stands</span>
+                            <a id="picked-end" href="?">at the end</a>
+                            <a id="picked-start" href="?picked=start">at the start</a>
+                            <a id="picked-3" href="?picked=3">third</a>
+                        </div>
+                        <div class="row">
+                            <span>Which leave first</span>
+                            <a id="priority-on" href="?">by priority</a>
+                            <a id="priority-off" href="?priority=none">from the end</a>
+                        </div>
+                        <div class="row">
+                            <span>The slide</span>
+                            <a id="motion-on" href="?">200ms</a>
+                            <a id="motion-slow" href="?motion=slow">600ms, to watch it</a>
+                            <a id="motion-none" href="?motion=none">none · at once</a>
+                        </div>
+                        <div class="row">
+                            <span>A tab pressed far down</span>
+                            <a id="when-passed" href="?">back to its start</a>
+                            <a id="when-always" href="?when=always">always to its start</a>
+                            <a id="when-never" href="?when=never">left where you were</a>
+                        </div>
+                        <div class="row">
+                            <span>The address bar</span>
+                            <a id="hash-false" href="?hash=false">left as it is</a>
+                            <a id="hash-true" href="?hash=true">writes #t-… · Back by tab</a>
+                            <a id="hash-replace" href="?">writes #t-… · Back leaves</a>
+                        </div>
+                        <div class="row">
+                            <span>A link to a tab</span>
+                            <a id="hash" href="#t-team" target="_blank">Open #t-team in a new tab</a>
+                        </div>
+                    </section>
+
+                    <div class="stage">
+                        <div class="ruler">
+                            <output id="width-out" for="width">1100<small> px</small></output>
+                            <div class="track">
+                                <div class="slider" id="slider">
+                                    <span class="rail" aria-hidden="true"></span>
+                                    <span class="dots" aria-hidden="true">
+                                        <i data-width="640"></i>
+                                        <i data-width="768"></i>
+                                        <i data-width="1024"></i>
+                                    </span>
+                                    <input id="width" type="range" min="320" max="1100" step="1" value="1100" aria-label="Window width" />
+                                </div>
+                                <!-- Tailwind's screen sizes that fit on this page (xl, 1280,
+                                     is wider than it): pressed, the window glides there. -->
+                                <div class="stops" id="stops" aria-label="Screen sizes">
+                                    <button type="button" data-width="640">640<small>sm</small></button>
+                                    <button type="button" data-width="768">768<small>md</small></button>
+                                    <button type="button" data-width="1024">1024<small>lg</small></button>
+                                </div>
+                            </div>
+                            <span class="status" id="status" role="status"></span>
+                        </div>
+
+                        <div class="window" id="window">
+                            <div class="bar">
+                                <!-- The row. data-pg-fit-more-nav-priority: higher stays longer
+                                     (default 0); a tie leaves from the end. -->
+                                <nav class="tabs" data-pg-fit-more-nav aria-label="Sections" id="row" data-pg-anchor-hash="replace">
+                                    <button type="button" class="tab" data-pg-fit-more-nav-item data-pg-fit-more-nav-priority="5" data-pg-target-functions="close-tab-except-overview open-overview" data-pg-anchor="#t-overview" aria-controls="t-overview">Overview</button>
+                                    <button type="button" class="tab" data-pg-fit-more-nav-item data-pg-fit-more-nav-priority="4" data-pg-target-functions="close-tab-except-catalog open-catalog" data-pg-anchor="#t-catalog" aria-controls="t-catalog">Catalog</button>
+                                    <button type="button" class="tab" data-pg-fit-more-nav-item data-pg-fit-more-nav-priority="3" data-pg-target-functions="close-tab-except-services open-services" data-pg-anchor="#t-services" aria-controls="t-services">Services</button>
+                                    <button type="button" class="tab" data-pg-fit-more-nav-item data-pg-fit-more-nav-priority="0" data-pg-target-functions="close-tab-except-projects open-projects" data-pg-anchor="#t-projects" aria-controls="t-projects">Projects</button>
+                                    <button type="button" class="tab" data-pg-fit-more-nav-item data-pg-fit-more-nav-priority="-2" data-pg-target-functions="close-tab-except-news open-news" data-pg-anchor="#t-news" aria-controls="t-news">News</button>
+                                    <button type="button" class="tab" data-pg-fit-more-nav-item data-pg-fit-more-nav-priority="-1" data-pg-target-functions="close-tab-except-team open-team" data-pg-anchor="#t-team" aria-controls="t-team">Team</button>
+                                    <button type="button" class="tab" data-pg-fit-more-nav-item data-pg-fit-more-nav-priority="1" data-pg-target-functions="close-tab-except-help open-help" data-pg-anchor="#t-help" aria-controls="t-help">Help</button>
+                                    <button type="button" class="tab" data-pg-fit-more-nav-item data-pg-fit-more-nav-priority="2" data-pg-target-functions="close-tab-except-contact open-contact" data-pg-anchor="#t-contact" aria-controls="t-contact">Contact</button>
+
+                                    <!-- "More": a dropdown. Its list stays empty here —
+                                         fit-more-nav fills it with copies. -->
+                                    <div data-pg-fit-more-nav-more data-pg-dropdown data-pg-dropdown-active="false" data-pg-dropdown-x="end">
+                                        <button type="button" class="more-head" data-pg-dropdown-head aria-expanded="false">More <b data-pg-fit-more-nav-count aria-hidden="true"></b></button>
+                                        <div class="more-list" data-pg-dropdown-body data-pg-fit-more-nav-list></div>
+                                    </div>
+                                </nav>
+
+                                <!-- Beside the row, so the row is in sight while it is dragged. -->
+                                <span class="handle" id="handle" role="slider" tabindex="0" aria-label="Window width" aria-orientation="horizontal" aria-valuemin="320" aria-valuemax="1100" aria-valuenow="1100"></span>
+                            </div>
+
+                            <!-- The tabs, grey: what is in each comes the first time it opens, and
+                                 data-later names it. The page waits only for the open one. -->
+                            <section class="panel" id="t-overview" data-pg-target="overview tab" data-pg-target-active="true" data-later="t-overview-later" aria-busy="true">
+                                <small data-pg-skeleton="text"></small>
+                                <h2 data-pg-skeleton="text"></h2>
+                                <p data-pg-skeleton="text"></p>
+                                <p data-pg-skeleton="text" style="--lines: 2"></p>
+                                <p data-pg-skeleton="text" style="--lines: 2"></p>
+                                <p data-pg-skeleton="text" style="--lines: 2"></p>
+                                <p data-pg-skeleton="text"></p>
+                                <p data-pg-skeleton="text"></p>
+                                <p data-pg-skeleton="text"></p>
+                                <p data-pg-skeleton="text"></p>
+                            </section>
+                            <section class="panel" id="t-catalog" data-pg-target="catalog tab" data-pg-target-active="false" data-later="t-catalog-later">
+                                <small data-pg-skeleton="text"></small>
+                                <h2 data-pg-skeleton="text"></h2>
+                                <p data-pg-skeleton="text"></p>
+                                <p data-pg-skeleton="text" style="--lines: 4"></p>
+                                <p data-pg-skeleton="text" style="--lines: 3"></p>
+                                <p data-pg-skeleton="text" style="--lines: 3"></p>
+                                <p data-pg-skeleton="text" style="--lines: 3"></p>
+                                <p data-pg-skeleton="text" style="--lines: 3"></p>
+                                <p data-pg-skeleton="text" style="--lines: 3"></p>
+                                <p data-pg-skeleton="text" style="--lines: 2"></p>
+                                <p data-pg-skeleton="text" style="--lines: 3"></p>
+                            </section>
+                            <section class="panel" id="t-services" data-pg-target="services tab" data-pg-target-active="false" data-later="t-services-later">
+                                <small data-pg-skeleton="text"></small>
+                                <h2 data-pg-skeleton="text"></h2>
+                                <p data-pg-skeleton="text"></p>
+                            </section>
+                            <section class="panel" id="t-projects" data-pg-target="projects tab" data-pg-target-active="false" data-later="t-projects-later">
+                                <small data-pg-skeleton="text"></small>
+                                <h2 data-pg-skeleton="text"></h2>
+                                <p data-pg-skeleton="text"></p>
+                            </section>
+                            <section class="panel" id="t-news" data-pg-target="news tab" data-pg-target-active="false" data-later="t-news-later">
+                                <small data-pg-skeleton="text"></small>
+                                <h2 data-pg-skeleton="text"></h2>
+                                <p data-pg-skeleton="text"></p>
+                            </section>
+                            <section class="panel" id="t-team" data-pg-target="team tab" data-pg-target-active="false" data-later="t-team-later">
+                                <small data-pg-skeleton="text"></small>
+                                <h2 data-pg-skeleton="text"></h2>
+                                <p data-pg-skeleton="text"></p>
+                            </section>
+                            <section class="panel" id="t-help" data-pg-target="help tab" data-pg-target-active="false" data-later="t-help-later">
+                                <small data-pg-skeleton="text"></small>
+                                <h2 data-pg-skeleton="text"></h2>
+                                <p data-pg-skeleton="text"></p>
+                            </section>
+                            <section class="panel" id="t-contact" data-pg-target="contact tab" data-pg-target-active="false" data-later="t-contact-later">
+                                <small data-pg-skeleton="text"></small>
+                                <h2 data-pg-skeleton="text"></h2>
+                                <p data-pg-skeleton="text"></p>
+                            </section>
+
+                        </div>
+
+                    </div>
+                </main>
+            </div>
+            <div class="pg-bodyDown">
+                <footer class="foot" data-pg-scrollbar-gutter>@plusguard/fit-more-nav</footer>
+            </div>
+        </div>
+
+        <!-- What the made-up server answers with, tab by tab. On a site these are not
+             in the page. -->
+        <template id="t-overview-later">
+            <small>Section</small>
+            <h2>Overview — a long tab</h2>
+            <p>Everything at a glance. This tab has the highest priority: it is the last to leave.</p>
+            <p>Read on to the end of it, then press another tab — Contact in the row, or News from More. anchor brings the page back to the start of the tab you pressed, under the bar that followed you down.</p>
+            <p>These paragraphs only make the tab long. A page of terms or a long product description reads like this: section after section, the reader far below where the tab began by the time they reach the bottom.</p>
+            <p>Without anchor the new tab opens down here, at the height of the old one, and the reader lands in its middle — or below its end, looking at nothing.</p>
+            <p>With <code>--pg-anchor-when: passed</code> anchor only goes back up: pressed at the top of the tabs, or above them, nothing moves.</p>
+            <p>The copy of a tab in More carries the same <code>data-pg-anchor</code> as the tab, so it brings the page back the same way.</p>
+            <p>One more paragraph, so there is scroll to come back from.</p>
+            <p>And the last one. Now press a tab.</p>
+        </template>
+        <template id="t-catalog-later">
+            <small>Section</small>
+            <h2>Catalog — a long tab too</h2>
+            <p>Pieces, materials and sizes to order. Placeholder text below, to make the tab long.</p>
+            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+            <p>Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo. Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt.</p>
+            <p>Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit, sed quia non numquam eius modi tempora incidunt ut labore et dolore magnam aliquam quaerat voluptatem. Ut enim ad minima veniam, quis nostrum exercitationem ullam corporis suscipit laboriosam, nisi ut aliquid ex ea commodi consequatur.</p>
+            <p>Quis autem vel eum iure reprehenderit qui in ea voluptate velit esse quam nihil molestiae consequatur, vel illum qui dolorem eum fugiat quo voluptas nulla pariatur. At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis praesentium voluptatum deleniti atque corrupti quos dolores et quas molestias excepturi sint occaecati cupiditate non provident.</p>
+            <p>Similique sunt in culpa qui officia deserunt mollitia animi, id est laborum et dolorum fuga. Et harum quidem rerum facilis est et expedita distinctio. Nam libero tempore, cum soluta nobis est eligendi optio cumque nihil impedit quo minus id quod maxime placeat facere possimus, omnis voluptas assumenda est, omnis dolor repellendus.</p>
+            <p>Temporibus autem quibusdam et aut officiis debitis aut rerum necessitatibus saepe eveniet ut et voluptates repudiandae sint et molestiae non recusandae. Itaque earum rerum hic tenetur a sapiente delectus, ut aut reiciendis voluptatibus maiores alias consequatur aut perferendis doloribus asperiores repellat.</p>
+            <p>Nam liber tempor cum soluta nobis eleifend option congue nihil imperdiet doming id quod mazim placerat facer possim assum. Typi non habent claritatem insitam; est usus legentis in iis qui facit eorum claritatem. Investigationes demonstraverunt lectores legere me lius quod ii legunt saepius.</p>
+            <p>Claritas est etiam processus dynamicus, qui sequitur mutationem consuetudium lectorum. Mirum est notare quam littera gothica, quam nunc putamus parum claram, anteposuerit litterarum formas humanitatis per seacula quarta decima et quinta decima. Eodem modo typi, qui nunc nobis videntur parum clari, fiant sollemnes in futurum.</p>
+        </template>
+        <template id="t-services-later">
+            <small>Section</small>
+            <h2>Services</h2>
+            <p>Design, making and fitting, with one contact.</p>
+        </template>
+        <template id="t-projects-later">
+            <small>Section</small>
+            <h2>Projects</h2>
+            <p>Finished work, with how it was done.</p>
+        </template>
+        <template id="t-news-later">
+            <small>Section</small>
+            <h2>News</h2>
+            <p>The lowest priority: the first to leave for More.</p>
+        </template>
+        <template id="t-team-later">
+            <small>Section</small>
+            <h2>Team</h2>
+            <p>Opened by a link? It is in the row, however narrow — another tab made room.</p>
+        </template>
+        <template id="t-help-later">
+            <small>Section</small>
+            <h2>Help</h2>
+            <p>Orders, delivery times, guarantees.</p>
+        </template>
+        <template id="t-contact-later">
+            <small>Section</small>
+            <h2>Contact</h2>
+            <p>Write to us; we answer the same working day.</p>
+        </template>
+
+        <script type="module">
+            import { initDropdown } from "https://cdn.jsdelivr.net/npm/@plusguard/dropdown@1.4.3/dist/index.js";
+            import { initTargetFunctions } from "https://cdn.jsdelivr.net/npm/@plusguard/target-functions@3.3.2/dist/index.js";
+            import { initFitMoreNav } from "https://cdn.jsdelivr.net/npm/@plusguard/fit-more-nav@1.4.3/dist/index.js";
+            import { initAnchor, setAnchorScroller } from "https://cdn.jsdelivr.net/npm/@plusguard/anchor@3.4.4/dist/index.js";
+            import { initLoadingProgress, startLoading } from "https://cdn.jsdelivr.net/npm/@plusguard/loading-progress@1.3.2/dist/index.js";
+            import { initScrollbar } from "https://cdn.jsdelivr.net/npm/@plusguard/scrollbar@1.1.4/dist/index.js";
+
+            const query = new URLSearchParams(location.search);
+            const row = document.getElementById("row");
+
+            // The switches, written onto the row before anything measures it.
+            const picked = query.get("picked");
+            if (picked === "start" || picked === "3") row.style.setProperty("--pg-fit-more-nav-picked", picked);
+            if (query.get("priority") === "none") {
+                row.querySelectorAll("[data-pg-fit-more-nav-priority]").forEach((el) => el.removeAttribute("data-pg-fit-more-nav-priority"));
+            }
+
+            // ?motion: how long items slide and fade when the row changes —
+            // 200ms when left out, 0s at once.
+            const motion = query.get("motion");
+            if (motion === "slow") row.style.setProperty("--pg-fit-more-nav-duration", "600ms");
+            if (motion === "none") row.style.setProperty("--pg-fit-more-nav-duration", "0s");
+
+            // ?when: when a pressed tab brings the page back — on the row, so
+            // its copies in More have it too.
+            const when = query.get("when");
+            row.style.setProperty("--pg-anchor-when", when === "always" || when === "never" ? when : "passed");
+
+            // ?hash: whether a pressed tab writes its #id to the address — on the
+            // row, so its copies in More do too. "replace", in the markup, is what we
+            // recommend: a reload and a shared link open the same tab, and Back
+            // leaves the page instead of going tab by tab.
+            const hash = query.get("hash");
+            if (hash === "true") row.setAttribute("data-pg-anchor-hash", hash);
+            if (hash === "false") row.removeAttribute("data-pg-anchor-hash");
+
+            /* ---------- What is in a tab, the first time it opens ---------- */
+
+            // On a site this is a fetch — await (await fetch("/api/…")).text(). Here the
+            // words wait in a <template>, and a timer is the server: it takes as long as
+            // the box at the top left says.
+            const later = async (id) => {
+                await new Promise((done) => setTimeout(done, window.pgDemo.ms));
+                return document.getElementById(id).innerHTML;
+            };
+            const fill = async (panel) => {
+                const id = panel.dataset.later;
+                if (!id || panel.dataset.pgTargetActive !== "true") return;
+                delete panel.dataset.later; // once
+                panel.setAttribute("aria-busy", "true");
+                const done = startLoading();
+                panel.innerHTML = await later(id);
+                panel.removeAttribute("aria-busy");
+                done();
+            };
+            // By a press in the row or in More, a link or the address: watching a
+            // panel's state covers them all.
+            const panels = document.querySelectorAll("[data-later]");
+            const opened = new MutationObserver((changes) => changes.forEach(({ target }) => fill(target)));
+            panels.forEach((panel) => opened.observe(panel, { attributeFilter: ["data-pg-target-active"] }));
+
+            /* ---------- The packages, side by side — none knows the others ---------- */
+
+            initLoadingProgress();
+            initTargetFunctions();
+            initDropdown();
+            initFitMoreNav();
+            initAnchor();
+            initScrollbar();
+
+            // targetFunctions has opened the tab the address names, if it names one:
+            // that one is fetched, and the first is left for when it is opened.
+            panels.forEach((panel) => (panel.dataset.pgTargetActive === "true" ? fill(panel) : panel.removeAttribute("aria-busy")));
+
+            // Plus Scroll — Lenis with our own bar: the bar reads the real scroll, and
+            // anchor hands Lenis its glides. Taken hold of, the bar stops one still
+            // running.
+            if (query.get("lenis") !== "0") {
+                import("https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.mjs").then(({ default: Lenis }) => {
+                    const lenis = new Lenis({ autoRaf: true, autoToggle: true });
+                    setAnchorScroller((top, ms, easing) => lenis.scrollTo(top, ms ? { duration: ms / 1000, easing } : { immediate: true }));
+                    document
+                        .querySelector('[data-pg-scrollbar=""]')
+                        ?.addEventListener("pointerdown", () => lenis.scrollTo(lenis.scroll, { immediate: true }));
+                });
+            }
+
+            // The demo's own: the window's width, and what fits.
+            const win = document.getElementById("window");
+            const stage = win.parentElement;
+            const handle = document.getElementById("handle");
+            const slider = document.getElementById("width");
+            const out = document.getElementById("width-out");
+            const status = document.getElementById("status");
+            const stops = [...document.querySelectorAll("#stops button")];
+            const dots = [...document.querySelectorAll("#slider .dots i")];
+            const sliderBox = document.getElementById("slider");
+            const MIN = 320;
+            const MAX = 1100;
+
+            // As wide as asked — but no wider than the page's own container.
+            const setWidth = (w) => {
+                const max = Math.min(MAX, stage.clientWidth);
+                const width = Math.round(Math.min(max, Math.max(Math.min(MIN, max), w)));
+                win.style.setProperty("--window", `${width}px`);
+                slider.max = String(max);
+                slider.value = String(width);
+                handle.setAttribute("aria-valuemax", String(max));
+                handle.setAttribute("aria-valuenow", String(width));
+                handle.setAttribute("aria-valuetext", `${width} pixels`);
+                out.firstChild.textContent = String(Math.round(win.getBoundingClientRect().width));
+                // The fill, up to the thumb; the stops and their dots at their
+                // place on the slider, gone when wider than the page, pressed
+                // when the window is at that size, white once reached.
+                const span = Math.max(1, max - MIN);
+                sliderBox.style.setProperty("--p", String((width - MIN) / span));
+                [...stops, ...dots].forEach((el) => {
+                    const at = Number(el.dataset.width);
+                    el.hidden = at > max;
+                    el.style.setProperty("--at", String((at - MIN) / span));
+                });
+                stops.forEach((stop) => stop.setAttribute("aria-pressed", String(Math.abs(width - Number(stop.dataset.width)) <= 2)));
+                dots.forEach((dot) => dot.toggleAttribute("data-passed", Number(dot.dataset.width) <= width));
+                return width;
+            };
+            // What the reader chose: kept when the page itself narrows and
+            // widens again.
+            let wanted = MAX;
+
+            // A stop pressed: the window glides to it — fast, slowing at the
+            // end; at once with reduced motion. The slider, the handle or a key
+            // stops a glide on its way.
+            let glide = 0;
+            const glideTo = (target) => {
+                const id = ++glide;
+                const from = wanted;
+                const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+                const duration = reduce ? 0 : Math.min(700, 250 + Math.abs(target - from) * 0.5);
+                const start = performance.now();
+                const step = (now) => {
+                    if (id !== glide) return;
+                    const t = duration ? Math.min(1, (now - start) / duration) : 1;
+                    wanted = setWidth(from + (target - from) * (1 - (1 - t) ** 3));
+                    if (t < 1) requestAnimationFrame(step);
+                };
+                requestAnimationFrame(step);
+            };
+            stops.forEach((stop) => stop.addEventListener("click", () => glideTo(Number(stop.dataset.width))));
+
+            // A press on the slider near a dot — within 14px, not on the thumb —
+            // glides to that stop, exactly; anywhere else it is a plain slider.
+            let near = null;
+            slider.addEventListener("pointerdown", (event) => {
+                const box = slider.getBoundingClientRect();
+                const x = (w) => box.left + 11 + ((w - MIN) / Math.max(1, Number(slider.max) - MIN)) * (box.width - 22);
+                const onThumb = Math.abs(event.clientX - x(Number(slider.value))) <= 11;
+                near = onThumb ? null : (stops.find((stop) => !stop.hidden && Math.abs(event.clientX - x(Number(stop.dataset.width))) <= 14) ?? null);
+            });
+            addEventListener("pointerup", () => (near = null));
+            slider.addEventListener("input", () => {
+                if (near) {
+                    const stop = near;
+                    near = null;
+                    glideTo(Number(stop.dataset.width));
+                    return;
+                }
+                glide++;
+                wanted = setWidth(Number(slider.value));
+            });
+
+            // The handle: the window stays centred, so its edge moves half as
+            // far as its width changes — the handle stays under the pointer.
+            let drag = null;
+            handle.addEventListener("pointerdown", (event) => {
+                if (event.button > 0) return;
+                event.preventDefault();
+                glide++;
+                handle.setPointerCapture(event.pointerId);
+                const box = win.getBoundingClientRect();
+                drag = { centre: box.left + box.width / 2, grab: event.clientX - box.right };
+                handle.focus({ preventScroll: true });
+            });
+            handle.addEventListener("pointermove", (event) => {
+                if (drag) wanted = setWidth(2 * (event.clientX - drag.grab - drag.centre));
+            });
+            const drop = () => (drag = null);
+            handle.addEventListener("pointerup", drop);
+            handle.addEventListener("pointercancel", drop);
+            handle.addEventListener("lostpointercapture", drop);
+            handle.addEventListener("keydown", (event) => {
+                const step = event.shiftKey ? 100 : 20;
+                const keys = { ArrowRight: step, ArrowUp: step, ArrowLeft: -step, ArrowDown: -step };
+                let width;
+                if (event.key in keys) width = wanted + keys[event.key];
+                else if (event.key === "Home") width = MIN;
+                else if (event.key === "End") width = MAX;
+                else return;
+                event.preventDefault();
+                glide++;
+                wanted = setWidth(width);
+            });
+            setWidth(wanted);
+            const show = () => {
+                const items = row.querySelectorAll("[data-pg-fit-more-nav-item]");
+                const hidden = row.querySelectorAll("[data-pg-fit-more-nav-item][data-pg-fit-more-nav-hidden]").length;
+                status.textContent = hidden ? `${items.length - hidden} in the row · ${hidden} in More` : `all ${items.length} in the row`;
+            };
+            new MutationObserver(show).observe(row, { attributes: true, subtree: true, attributeFilter: ["data-pg-fit-more-nav-hidden"] });
+            show();
+            addEventListener("resize", () => setWidth(wanted));
+
+            // The links keep each other.
+            const link = (name, value) => {
+                const next = new URLSearchParams(query);
+                if (value) next.set(name, value);
+                else next.delete(name);
+                const s = next.toString();
+                return s ? `?${s}` : location.pathname;
+            };
+            for (const name of ["lenis", "bar"]) {
+                document.getElementById(`${name}-on`).href = link(name, null);
+                document.getElementById(`${name}-off`).href = link(name, "0");
+                document.getElementById(`${name}-${query.get(name) === "0" ? "off" : "on"}`).setAttribute("aria-current", "true");
+            }
+            document.getElementById("picked-end").href = link("picked", null);
+            document.getElementById("picked-start").href = link("picked", "start");
+            document.getElementById("picked-3").href = link("picked", "3");
+            document.getElementById(`picked-${picked === "start" || picked === "3" ? picked : "end"}`).setAttribute("aria-current", "true");
+            document.getElementById("priority-on").href = link("priority", null);
+            document.getElementById("priority-off").href = link("priority", "none");
+            document.getElementById(query.get("priority") === "none" ? "priority-off" : "priority-on").setAttribute("aria-current", "true");
+            document.getElementById("motion-on").href = link("motion", null);
+            document.getElementById("motion-slow").href = link("motion", "slow");
+            document.getElementById("motion-none").href = link("motion", "none");
+            document.getElementById(`motion-${motion === "slow" || motion === "none" ? motion : "on"}`).setAttribute("aria-current", "true");
+            document.getElementById("when-passed").href = link("when", null);
+            document.getElementById("when-always").href = link("when", "always");
+            document.getElementById("when-never").href = link("when", "never");
+            document.getElementById(`when-${when === "always" || when === "never" ? when : "passed"}`).setAttribute("aria-current", "true");
+            document.getElementById("hash-false").href = link("hash", "false");
+            document.getElementById("hash-true").href = link("hash", "true");
+            document.getElementById("hash-replace").href = link("hash", null);
+            document.getElementById(`hash-${hash === "true" || hash === "false" ? hash : "replace"}`).setAttribute("aria-current", "true");
+            document.getElementById("hash").href = `${link("x", null)}#t-team`;
+        </script>
+        <script>
+            // The colour-scheme switch: one choice for every example, kept in this
+            // browser — an example open in another tab follows it.
+            (() => {
+                const key = "pg-example-scheme";
+                const root = document.documentElement;
+                const system = matchMedia("(prefers-color-scheme: dark)");
+                const buttons = document.querySelectorAll("[data-scheme-choice]");
+                let choice = "system";
+                try {
+                    choice = localStorage.getItem(key) || "system";
+                } catch {}
+                const apply = () => {
+                    const dark = choice === "dark" || (choice === "system" && system.matches);
+                    root.dataset.scheme = dark ? "dark" : "light";
+                    buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.schemeChoice === choice)));
+                };
+                buttons.forEach((b) =>
+                    b.addEventListener("click", () => {
+                        choice = b.dataset.schemeChoice;
+                        try {
+                            localStorage.setItem(key, choice);
+                        } catch {}
+                        apply();
+                    }),
+                );
+                system.addEventListener("change", apply);
+                addEventListener("storage", (e) => {
+                    if (e.key !== key) return;
+                    choice = e.newValue || "system";
+                    apply();
+                });
+                apply();
+            })();
+        </script>
+    </body>
+</html>

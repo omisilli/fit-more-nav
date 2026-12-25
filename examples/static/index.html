@@ -70,7 +70,7 @@
             main {
                 max-width: 72rem;
                 margin: 0 auto;
-                padding: 3rem 1rem 80vh;
+                padding: 3rem 1rem 80svh;
                 display: grid;
                 gap: 2rem;
             }
@@ -88,7 +88,12 @@
             /* The switches. */
             .switches {
                 display: grid;
-                gap: 0.5rem;
+                gap: 1rem;
+            }
+            @media (min-width: 48rem) {
+                .switches {
+                    gap: 0.5rem;
+                }
             }
             .row {
                 display: flex;
@@ -96,10 +101,16 @@
                 gap: 0.5rem;
                 align-items: center;
             }
+            /* On a phone its name stands over the choices; from 48rem beside them. */
             .row > span {
-                min-width: 11rem;
+                flex: 0 0 100%;
                 color: var(--muted);
                 font-size: 0.9rem;
+            }
+            @media (min-width: 48rem) {
+                .row > span {
+                    flex: 0 0 12rem;
+                }
             }
             .row a {
                 font-size: 0.85rem;
@@ -303,18 +314,15 @@
                move as their text changes. */
             .ruler {
                 display: grid;
-                grid-template-columns: 7.5rem minmax(0, 1fr) 13rem;
+                grid-template-columns: 7.5rem minmax(0, 1fr);
                 align-items: center;
                 gap: 1rem 1.5rem;
                 width: min(100%, 1100px);
                 margin-bottom: 1.5rem;
             }
-            @media (width < 48rem) {
+            @media (min-width: 48rem) {
                 .ruler {
-                    grid-template-columns: 7.5rem minmax(0, 1fr);
-                }
-                .ruler .status {
-                    grid-column: 1 / -1;
+                    grid-template-columns: 7.5rem minmax(0, 1fr) 13rem;
                 }
             }
             .ruler output {
@@ -470,13 +478,14 @@
                 display: none;
             }
             .ruler .status {
+                grid-column: 1 / -1;
                 color: var(--accent);
                 font-size: 0.9rem;
-                text-align: end;
             }
-            @media (width < 48rem) {
+            @media (min-width: 48rem) {
                 .ruler .status {
-                    text-align: start;
+                    grid-column: auto;
+                    text-align: end;
                 }
             }
             /* The colour-scheme switch. */
