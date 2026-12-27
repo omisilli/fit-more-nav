@@ -588,7 +588,7 @@ export default function InPractice() {
                 is fixed over the page stands outside it. */}
             <div className="pg-body">
                 <div className="pg-bodyUp">
-                    <main data-pg-scrollbar-gutter="">
+                    <main>
                         <header>
                             <h1>fit-more-nav</h1>
                             <p>
@@ -704,7 +704,7 @@ export default function InPractice() {
                     </main>
                 </div>
                 <div className="pg-bodyDown">
-                    <footer className="foot" data-pg-scrollbar-gutter="">
+                    <footer className="foot">
                         @plusguard/fit-more-nav
                     </footer>
                 </div>

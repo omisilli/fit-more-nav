@@ -571,16 +571,3 @@ header p {
         padding-top: 1.5rem;
     }
 }
-
-/* Demo only: room for the box at the top left — above the page, and from 80rem
-   beside it. */
-@media (min-width: 48rem) {
-    main::before {
-        margin-bottom: -2rem;
-    }
-}
-@media (min-width: 80rem) {
-    main {
-        margin-left: max(17.5rem, (100% - 72rem) / 2);
-    }
-}
